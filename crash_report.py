@@ -105,6 +105,67 @@ def render(issues, period="-", crash_free=None, crash_free_prev=None):
     return "\n".join(lines) + "\n"
 
 
+def render_html(issues, period="-", crash_free=None, crash_free_prev=None):
+    import html as html_lib
+
+    total_users = sum(i["users"] for i in issues)
+    total_events = sum(i["events"] for i in issues)
+    max_users = max((i["users"] for i in issues), default=1) or 1
+    colors = {"P0": "#e5484d", "P1": "#f5a524", "P2": "#8b8d98"}
+    rows = []
+    for rank, issue in enumerate(issues):
+        label = priority_label(rank, total_users, issue["users"])
+        width = round(issue["users"] / max_users * 100)
+        rows.append(
+            f'<div class="issue"><span class="badge" style="background:{colors[label]}">{label}</span>'
+            f'<div class="body"><div class="title">{html_lib.escape(issue["title"])}</div>'
+            f'<div class="meta">{issue["platform"]} {html_lib.escape(issue["version"])} · '
+            f'{issue["users"]:,}명 · {issue["events"]:,}건</div>'
+            f'<div class="bar"><div style="width:{width}%;background:{colors[label]}"></div></div>'
+            "</div></div>"
+        )
+    crash = ""
+    if crash_free is not None:
+        delta = ""
+        if crash_free_prev is not None:
+            delta = f'<span class="delta">{crash_free - crash_free_prev:+.2f}%p</span>'
+        crash = f'<div class="card"><div class="num">{crash_free:.2f}% {delta}</div><div class="label">Crash-free users</div></div>'
+    conclusion = ""
+    if issues:
+        top = issues[0]
+        share = (top["users"] / total_users * 100) if total_users else 0
+        conclusion = (
+            f"<p class=\"conclusion\">결론: '{html_lib.escape(top['title'])}'({top['users']:,}명, 전체의 {share:.0f}%) "
+            "1건을 먼저 고치는 것이 가장 빠릅니다.</p>"
+        )
+    return f"""<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>앱 크래시/ANR 진단 리포트</title>
+<style>
+body{{font-family:-apple-system,'Malgun Gothic',sans-serif;background:#111318;color:#e6e8ee;margin:0;padding:32px}}
+.wrap{{max-width:860px;margin:0 auto}} h1{{font-size:26px}} .period{{color:#9ba1ad}}
+.cards{{display:flex;gap:14px;margin:22px 0;flex-wrap:wrap}}
+.card{{background:#1b1e26;border:1px solid #2a2e3a;border-radius:14px;padding:18px 22px;min-width:170px}}
+.num{{font-size:30px;font-weight:700}} .label{{color:#9ba1ad;margin-top:4px}} .delta{{font-size:16px;color:#e5484d}}
+.conclusion{{background:#241a1d;border:1px solid #5a2b30;border-radius:12px;padding:16px 18px;line-height:1.6}}
+.issue{{display:flex;gap:14px;background:#1b1e26;border:1px solid #2a2e3a;border-radius:14px;padding:16px 18px;margin:12px 0}}
+.badge{{color:#fff;font-weight:700;border-radius:8px;padding:4px 10px;height:fit-content}}
+.body{{flex:1}} .title{{font-weight:600}} .meta{{color:#9ba1ad;margin:5px 0 10px}}
+.bar{{background:#2a2e3a;border-radius:99px;height:10px;overflow:hidden}} .bar div{{height:100%;border-radius:99px}}
+</style></head><body><div class="wrap">
+<h1>앱 크래시/ANR 진단 리포트</h1>
+<div class="period">분석 기간: {html_lib.escape(str(period))}</div>
+<div class="cards">{crash}
+<div class="card"><div class="num">{total_users:,}명</div><div class="label">영향 사용자 합계</div></div>
+<div class="card"><div class="num">{len(issues)}건</div><div class="label">이슈 (이벤트 {total_events:,}건)</div></div></div>
+{conclusion}
+{''.join(rows)}
+<p class="period">추정 원인과 예상 작업시간은 스택 트레이스 확인 후 채웁니다.</p>
+</div></body></html>
+"""
+
+
 def load(path):
     text = Path(path).read_text(encoding="utf-8-sig")
     if path.endswith(".json"):
@@ -122,10 +183,14 @@ def main(argv=None):
     parser.add_argument("--period", default="-", help="분석 기간 표기")
     parser.add_argument("--crash-free", type=float, help="Crash-free users %")
     parser.add_argument("--crash-free-prev", type=float, help="전주 Crash-free users %")
+    parser.add_argument("--html", action="store_true", help="HTML 대시보드로 출력")
     args = parser.parse_args(argv)
 
     issues = normalize(load(args.input))
-    report = render(issues, args.period, args.crash_free, args.crash_free_prev)
+    if args.html:
+        report = render_html(issues, args.period, args.crash_free, args.crash_free_prev)
+    else:
+        report = render(issues, args.period, args.crash_free, args.crash_free_prev)
     if args.output:
         Path(args.output).write_text(report, encoding="utf-8")
         print(f"리포트 작성 완료: {args.output} (이슈 {len(issues)}건)")

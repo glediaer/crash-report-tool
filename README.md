@@ -4,6 +4,8 @@
 
 Crashlytics/Sentry 콘솔을 매일 들여다보기 어려운 1인·소규모 앱 운영자를 위해 만들었습니다. 네트워크 접속 없이 로컬에서만 동작합니다.
 
+![대시보드 예시](examples/dashboard.png)
+
 ## 결과 예시 (가상 수치)
 
 > 결론: 영향이 가장 큰 이슈는 '결제 화면 진입 시 NullPointerException'(412명, 전체의 76%)입니다. 이 1건을 먼저 고치는 것이 가장 빠릅니다.
@@ -23,6 +25,9 @@ python3 crash_report.py examples/sample_issues.json \
   --period "2026-12-18 ~ 2026-12-24 (7일)" \
   --crash-free 99.21 --crash-free-prev 99.48 \
   -o report.md
+
+# HTML 대시보드로 뽑기
+python3 crash_report.py examples/sample_issues.json --html -o report.html
 ```
 
 ## 입력 형식

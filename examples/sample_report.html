@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>앱 크래시/ANR 진단 리포트</title>
+<style>
+body{font-family:-apple-system,'Malgun Gothic',sans-serif;background:#111318;color:#e6e8ee;margin:0;padding:32px}
+.wrap{max-width:860px;margin:0 auto} h1{font-size:26px} .period{color:#9ba1ad}
+.cards{display:flex;gap:14px;margin:22px 0;flex-wrap:wrap}
+.card{background:#1b1e26;border:1px solid #2a2e3a;border-radius:14px;padding:18px 22px;min-width:170px}
+.num{font-size:30px;font-weight:700} .label{color:#9ba1ad;margin-top:4px} .delta{font-size:16px;color:#e5484d}
+.conclusion{background:#241a1d;border:1px solid #5a2b30;border-radius:12px;padding:16px 18px;line-height:1.6}
+.issue{display:flex;gap:14px;background:#1b1e26;border:1px solid #2a2e3a;border-radius:14px;padding:16px 18px;margin:12px 0}
+.badge{color:#fff;font-weight:700;border-radius:8px;padding:4px 10px;height:fit-content}
+.body{flex:1} .title{font-weight:600} .meta{color:#9ba1ad;margin:5px 0 10px}
+.bar{background:#2a2e3a;border-radius:99px;height:10px;overflow:hidden} .bar div{height:100%;border-radius:99px}
+</style></head><body><div class="wrap">
+<h1>앱 크래시/ANR 진단 리포트</h1>
+<div class="period">분석 기간: 2026-12-18 ~ 2026-12-24 (7일)</div>
+<div class="cards"><div class="card"><div class="num">99.21% <span class="delta">-0.27%p</span></div><div class="label">Crash-free users</div></div>
+<div class="card"><div class="num">539명</div><div class="label">영향 사용자 합계</div></div>
+<div class="card"><div class="num">3건</div><div class="label">이슈 (이벤트 1,234건)</div></div></div>
+<p class="conclusion">결론: '결제 화면 진입 시 NullPointerException'(412명, 전체의 76%) 1건을 먼저 고치는 것이 가장 빠릅니다.</p>
+<div class="issue"><span class="badge" style="background:#e5484d">P0</span><div class="body"><div class="title">결제 화면 진입 시 NullPointerException</div><div class="meta">Android 2.4.1 · 412명 · 980건</div><div class="bar"><div style="width:100%;background:#e5484d"></div></div></div></div><div class="issue"><span class="badge" style="background:#f5a524">P1</span><div class="body"><div class="title">메인 화면 ANR (input dispatching timed out)</div><div class="meta">Android 2.4.x · 96명 · 210건</div><div class="bar"><div style="width:23%;background:#f5a524"></div></div></div></div><div class="issue"><span class="badge" style="background:#8b8d98">P2</span><div class="body"><div class="title">iOS 로그인 토큰 만료 시 강제 종료</div><div class="meta">iOS 2.4.0 · 31명 · 44건</div><div class="bar"><div style="width:8%;background:#8b8d98"></div></div></div></div>
+<p class="period">추정 원인과 예상 작업시간은 스택 트레이스 확인 후 채웁니다.</p>
+</div></body></html>

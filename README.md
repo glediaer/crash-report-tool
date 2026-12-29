@@ -4,6 +4,18 @@
 
 Crashlytics/Sentry 콘솔을 매일 들여다보기 어려운 1인·소규모 앱 운영자를 위해 만들었습니다. 네트워크 접속 없이 로컬에서만 동작합니다.
 
+## 결과 예시 (가상 수치)
+
+> 결론: 영향이 가장 큰 이슈는 '결제 화면 진입 시 NullPointerException'(412명, 전체의 76%)입니다. 이 1건을 먼저 고치는 것이 가장 빠릅니다.
+
+| 순위 | 이슈 | 영향 사용자 | 이벤트 |
+|---|---|---:|---:|
+| P0 | 결제 화면 진입 시 NullPointerException | 412명 | 980건 |
+| P1 | 메인 화면 ANR (input dispatching timed out) | 96명 | 210건 |
+| P2 | iOS 로그인 토큰 만료 시 강제 종료 | 31명 | 44건 |
+
+전체 샘플 리포트는 [`examples/sample_report.md`](examples/sample_report.md)에서 볼 수 있습니다. 우선순위를 이렇게 잡는 이유는 [벨로그 글](https://velog.io/@app-ops-note/Crashlytics-%EC%9D%B4%EC%8A%88-%EC%9A%B0%EC%84%A0%EC%88%9C%EC%9C%84%EB%A7%8C-%EC%A0%95%EB%A6%AC%ED%95%B4%EB%8F%84-%EC%A0%88%EB%B0%98%EC%9D%80-%ED%95%B4%EA%B2%B0%EB%90%A9%EB%8B%88%EB%8B%A4)에 정리했습니다.
+
 ## 사용법
 
 ```bash
@@ -34,3 +46,7 @@ JSON 배열 또는 CSV. 컬럼 이름은 아래 중 하나면 됩니다.
 - P2: 그 외
 
 추정 원인과 예상 작업시간은 스택 트레이스를 보고 사람이 채우는 것을 전제로 합니다.
+
+## 직접 하기 어려우면
+
+스택 트레이스를 보고 추정 원인·예상 작업시간까지 채운 진단 리포트가 필요하면, [크몽에서 진단 서비스를 신청](https://kmong.com/gig/988767)할 수 있습니다.
